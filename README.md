@@ -5,6 +5,16 @@ earbuds. It uses Bluetooth LE to read and write the earbuds' custom EQ slots.
 It runs on Apple silicon with macOS 14 or later. On macOS 27 the app
 uses the current SwiftUI sidebar and toolbar styling and Liquid Glass controls.
 
+## Screenshots
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/airreps-eq-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="docs/screenshots/airreps-eq-light.png">
+  <img alt="AirReps EQ showing the custom preset sidebar, frequency response, band controls, and Realtime and Save buttons" src="docs/screenshots/airreps-eq-dark.png">
+</picture>
+
+[Dark mode](docs/screenshots/airreps-eq-dark.png) · [Light mode](docs/screenshots/airreps-eq-light.png)
+
 ## Use
 
 1. Wake both earbuds and connect them in macOS Bluetooth settings. The name
@@ -63,3 +73,9 @@ coefficients locally and has no Flycc runtime dependency.
 [W3C Audio EQ Cookbook](https://www.w3.org/TR/audio-eq-cookbook/) ·
 [ERNW Airoha RACE Toolkit](https://github.com/auracast-research/race-toolkit) ·
 [DevicePEQ Airoha handler](https://github.com/jeromeof/devicePEQ/blob/0617f382e76629792a5933e6933e4b396a756a93/devicePEQ/airohaBleHandler.js)
+
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for build instructions, issue reports,
+and pull requests. AirReps EQ is released under the [MIT License](LICENSE).
