@@ -1,0 +1,65 @@
+# AirReps EQ
+
+AirReps EQ is a native macOS equalizer editor for the Airoha-based CC Ultra
+earbuds. It uses Bluetooth LE to read and write the earbuds' custom EQ slots.
+It runs on Apple silicon with macOS 14 or later. On macOS 27 the app
+uses the current SwiftUI sidebar and toolbar styling and Liquid Glass controls.
+
+## Use
+
+1. Wake both earbuds and connect them in macOS Bluetooth settings. The name
+   there may differ from `cc ultra`, the name AirReps EQ can show.
+2. Open AirReps EQ, click **Connect Earbuds**, and select your pair. Allow
+   Bluetooth access if macOS asks. The app reads the currently active custom
+   preset when it connects.
+3. Choose **Custom 101–104** in the sidebar. Use **Load Saved EQ** to replace
+   the draft or **Activate Saved EQ** to switch the earbuds to that saved curve.
+   The graph compares the draft and saved response at 48 kHz and shows their shape
+   before any DSP headroom adjustment. Click a point or its band number to
+   select it. Import and export JSON presets from the File menu.
+4. While playing music, use **Realtime** to audition the draft. Use **Update
+   Realtime** to send further edits, or **End Realtime** to restore the active
+   preset.
+5. **Save to Custom …** overwrites and activates the selected slot. Keep both
+   earbuds awake until the app confirms the save. The Equalizer menu also
+   provides the read, Realtime, and Save commands.
+
+Save requires a slot already initialized in the earbuds' EQ table. If the app
+reports a missing slot, save to that slot once in Flycc. Compatibility has been
+tested on the CC Ultra pair used for this project.
+
+## Build
+
+Run `./build.sh` with Xcode 27 and Swift 6.4 or later. It builds and ad hoc
+signs `.build/AirReps EQ.app`. Pass a build directory as an optional argument.
+AirReps EQ 0.3.0 was built with Xcode 27.2, Swift 6.4.2 in Swift 6 language
+mode, and the macOS 27.2 SDK.
+
+To read a slot as JSON from the terminal, pass its number after the device
+name. The default is Custom 101.
+
+```sh
+".build/AirReps EQ.app/Contents/MacOS/AirRepsEQ" --read "cc ultra" 104
+```
+
+## Hardware validation
+
+The CC Ultra accepted EQ commands over the Airoha BLE GATT service
+`5052494D-2DAB-0341-6972-6F6861424C45`. Bluetooth Classic RFCOMM probes on the
+Mac returned no RACE reply on the two tested channels.
+
+On Custom 101 through 104, the earbuds acknowledged Realtime and the primary
+earbud's saved data stayed byte-for-byte identical. During Save, both earbuds
+acknowledged the writes. The primary earbud's band parameters, metadata, DSP
+coefficients, and active slot matched after reconnecting the BLE control
+session. The original values were restored after each test. Acoustic output
+and independent readback from the second earbud were outside these checks.
+
+AirReps EQ computes peaking biquads for 44.1 kHz and 48 kHz in Swift, with
+attenuation for stacked boosts. Its wire format was checked against the
+Android Flycc capture for flat and single-band curves. The app generates its
+coefficients locally and has no Flycc runtime dependency.
+
+[W3C Audio EQ Cookbook](https://www.w3.org/TR/audio-eq-cookbook/) ·
+[ERNW Airoha RACE Toolkit](https://github.com/auracast-research/race-toolkit) ·
+[DevicePEQ Airoha handler](https://github.com/jeromeof/devicePEQ/blob/0617f382e76629792a5933e6933e4b396a756a93/devicePEQ/airohaBleHandler.js)
