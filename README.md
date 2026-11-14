@@ -1,8 +1,8 @@
 # AirReps EQ
 
-AirReps EQ is a native macOS equalizer editor for the
-[Jenny Pro 2 V5.2 TB](https://jenny.airreps.info/product/v5-2tb/) earbuds
-(Airoha 1562AE). It uses Bluetooth LE to read and write their custom EQ slots.
+AirReps EQ is a native macOS editor for custom earbud EQ. It uses Airoha’s
+Bluetooth LE protocol to read, preview, and save EQ. See
+[Compatibility](#compatibility) for the tested model and firmware.
 It runs on Apple silicon with macOS 14 or later. On macOS 27 the app
 uses the current SwiftUI sidebar and toolbar styling and Liquid Glass controls.
 
@@ -16,6 +16,32 @@ and move **AirReps EQ.app** to Applications.
 
 The GitHub build uses ad hoc signing and has no Apple notarization. If macOS
 blocks the first launch, see [Apple’s instructions for opening an app](https://support.apple.com/en-us/102445#openanyway).
+
+## Compatibility
+
+Read, Realtime, and Save were verified on one Jenny Pro 2 V5.2 TB pair with
+firmware `76.1.11` as reported by macOS. Compatibility can vary by model and
+firmware, even when two models share the same chipset. See
+[Hardware validation](#hardware-validation) for what the tests covered.
+
+| Jenny model | Chipset | Read | Realtime | Save |
+| --- | --- | --- | --- | --- |
+| Pro 2 V5.2 TB (`76.1.11`) | Airoha 1562AE | Verified | Verified | Verified |
+| Pro 2 V5.3 TB | Airoha 1571AM | Untested | Untested | Untested |
+| Gen 4 V2 TB | Airoha 1563E | Untested | Untested | Untested |
+| Pro 3 V6 TB | Airoha 1563E | Untested | Untested | Untested |
+| Max V3 TB | Airoha 1562AE | Untested | Untested | Untested · skip for now |
+
+The current Save command requires a second-earbud relay, so skip that test
+on the Max V3 TB. The [Jenny Pro 2 V4.2](https://jenny.airreps.info/product/pro-2-v4-2/)
+uses Bluetrum 8922 and would require a separate protocol implementation.
+Chipset listings come from [Jenny’s store](https://jenny.airreps.info/) and the
+[Pro 2 V5.2 TB product page](https://jenny.airreps.info/product/v5-2tb/).
+
+Have another model or firmware version? Start with the
+[compatibility test steps](CONTRIBUTING.md#test-device-compatibility), then
+[report a result](https://github.com/barrosgusta/airreps-eq/issues/new?template=compatibility.md).
+Read-only results and failures are welcome.
 
 ## Screenshots
 
