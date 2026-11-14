@@ -1,38 +1,47 @@
-import Combine
 import CoreBluetooth
 import Foundation
+import Observation
 
-final class Bluetooth: NSObject, ObservableObject, CBCentralManagerDelegate, CBPeripheralDelegate {
-    struct Device: Identifiable {
+@MainActor @Observable
+final class Bluetooth: NSObject, @preconcurrency CBCentralManagerDelegate, @preconcurrency CBPeripheralDelegate {
+    struct Device: Identifiable, Sendable {
         let id: UUID
         let name: String
     }
 
-    @Published private(set) var devices: [Device] = []
-    @Published private(set) var connected: Device?
-    @Published private(set) var ready = false
-    @Published private(set) var busy = false
-    @Published private(set) var previewing = false
-    @Published private(set) var activeGroup: UInt8?
-    @Published private(set) var connecting = false
-    @Published private(set) var status = "Connect your earbuds to the Mac, then scan."
-    @Published private(set) var firmware: String?
-    @Published private(set) var hardwareEQ: RACE.EQReply?
-    @Published private(set) var diagnostics: [String] = []
+    private(set) var devices: [Device] = []
+    private(set) var connected: Device?
+    private(set) var ready = false
+    private(set) var busy = false
+    private(set) var previewing = false
+    private(set) var activeGroup: UInt8?
+    private(set) var connecting = false
+    private(set) var status = "Connect your earbuds to the Mac, then scan."
+    private(set) var firmware: String?
+    private(set) var storedSlots: [CustomSlot: RACE.EQReply] = [:]
+    struct SlotReading: Equatable {
+        let slot: CustomSlot
+        let id = UUID()
+    }
+
+    private(set) var lastReading: SlotReading?
+    private(set) var scanning = false
+    private(set) var failure: String?
+    private(set) var diagnostics: [String] = []
 
     private let serviceID = CBUUID(string: "5052494D-2DAB-0341-6972-6F6861424C45")
     private let writeID = CBUUID(string: "43484152-2DAB-3241-6972-6F6861424C45")
     private let notifyID = CBUUID(string: "43484152-2DAB-3141-6972-6F6861424C45")
-    private var central: CBCentralManager?
-    private var peripherals = [UUID: CBPeripheral]()
-    private var active: CBPeripheral?
-    private var writeCharacteristic: CBCharacteristic?
-    private var replyBuffer = ReplyBuffer()
-    private var operationTimeout: DispatchWorkItem?
-    private var scanTimeout: DispatchWorkItem?
-    private var pending: Request?
-    private var previousGroup: UInt8?
-    var autoRead = true
+    @ObservationIgnored private var central: CBCentralManager?
+    @ObservationIgnored private var peripherals = [UUID: CBPeripheral]()
+    @ObservationIgnored private var active: CBPeripheral?
+    @ObservationIgnored private var writeCharacteristic: CBCharacteristic?
+    @ObservationIgnored private var replyBuffer = ReplyBuffer()
+    @ObservationIgnored private var operationTimeout: DispatchWorkItem?
+    @ObservationIgnored private var scanTimeout: DispatchWorkItem?
+    @ObservationIgnored private var pending: Request?
+    @ObservationIgnored private var previousGroup: UInt8?
+    @ObservationIgnored var autoRead = true
 
     private final class Request {
         let continuation: CheckedContinuation<Data, Error>
@@ -51,7 +60,10 @@ final class Bluetooth: NSObject, ObservableObject, CBCentralManagerDelegate, CBP
     }
 
     func scan() {
+        guard active == nil, !busy, !scanning else { return }
+        failure = nil
         if central == nil {
+            scanning = true
             status = "Starting Bluetooth…"
             central = CBCentralManager(delegate: self, queue: .main,
                                        options: [CBCentralManagerOptionShowPowerAlertKey: false])
@@ -65,6 +77,7 @@ final class Bluetooth: NSObject, ObservableObject, CBCentralManagerDelegate, CBP
         case .poweredOn:
             guard active == nil else { return }
             scanTimeout?.cancel()
+            scanning = true
             devices = []
             peripherals.removeAll()
             for peripheral in central.retrieveConnectedPeripherals(withServices: [serviceID]) {
@@ -114,6 +127,7 @@ final class Bluetooth: NSObject, ObservableObject, CBCentralManagerDelegate, CBP
     func connect(_ id: UUID) {
         guard active == nil, let central, let peripheral = peripherals[id] else { return }
         stopScan()
+        failure = nil
         active = peripheral
         connecting = true
         peripheral.delegate = self
@@ -121,6 +135,7 @@ final class Bluetooth: NSObject, ObservableObject, CBCentralManagerDelegate, CBP
         let timeout = DispatchWorkItem { [weak self] in
             self?.disconnect()
             self?.status = "Connection timed out."
+            self?.failure = "Connection timed out."
         }
         operationTimeout = timeout
         DispatchQueue.main.asyncAfter(deadline: .now() + 10, execute: timeout)
@@ -160,11 +175,13 @@ final class Bluetooth: NSObject, ObservableObject, CBCentralManagerDelegate, CBP
     func disconnect() {
         if let active { central?.cancelPeripheralConnection(active) }
         clearConnection()
+        failure = nil
         status = "Bluetooth control disconnected."
     }
 
     private func stopScan() {
         scanTimeout?.cancel()
+        scanning = false
         central?.stopScan()
     }
 
@@ -179,7 +196,8 @@ final class Bluetooth: NSObject, ObservableObject, CBCentralManagerDelegate, CBP
         previewing = false
         activeGroup = nil
         firmware = nil
-        hardwareEQ = nil
+        storedSlots = [:]
+        lastReading = nil
         replyBuffer = ReplyBuffer()
     }
 
@@ -200,6 +218,7 @@ final class Bluetooth: NSObject, ObservableObject, CBCentralManagerDelegate, CBP
         guard active === peripheral else { return }
         clearConnection()
         status = message
+        failure = message
     }
 
     func peripheral(_ peripheral: CBPeripheral, didDiscoverServices error: Error?) {
@@ -237,16 +256,25 @@ final class Bluetooth: NSObject, ObservableObject, CBCentralManagerDelegate, CBP
         connected = devices.first { $0.id == peripheral.identifier }
         ready = true
         status = "Bluetooth LE connected."
-        if autoRead { readSlot(.first) }
+        if autoRead { readSlot() }
     }
 
-    func readSlot(_ slot: CustomSlot) {
-        run("Reading \(slot.name)…") {
-            self.hardwareEQ = nil
-            let reply = try await self.slotEQ(slot)
-            self.activeGroup = try await self.currentGroup()
-            self.hardwareEQ = reply
-            self.status = "Read \(reply.profile.bands.count) bands from \(slot.name)."
+    func readSlot(_ requested: CustomSlot? = nil) {
+        run(requested.map { "Reading \($0.name)…" } ?? "Reading the active preset…") {
+            let group = try await self.currentGroup()
+            self.activeGroup = group
+            let slot = requested ?? CustomSlot.allCases.first { $0.group == group } ?? .first
+            self.storedSlots[slot] = try await self.slotEQ(slot)
+            self.lastReading = SlotReading(slot: slot)
+            self.status = "Read \(slot.name) from the earbuds."
+        }
+    }
+
+    func useStoredSlot(_ slot: CustomSlot) {
+        run("Activating \(slot.name)…") {
+            try await self.activate(slot.group)
+            self.finishSave()
+            self.status = "\(slot.name) is active."
         }
     }
 
@@ -254,7 +282,7 @@ final class Bluetooth: NSObject, ObservableObject, CBCentralManagerDelegate, CBP
         run("Applying Realtime EQ…") {
             let records = try SlotRecords(profile, slot: .first)
             try await self.preview(records.coefficients)
-            self.status = "Realtime EQ is active. Use Save to store it or End Realtime to restore the active preset."
+            self.status = "Realtime preview is playing."
         }
     }
 
@@ -270,14 +298,15 @@ final class Bluetooth: NSObject, ObservableObject, CBCentralManagerDelegate, CBP
             let records = try SlotRecords(profile, slot: slot)
             let baseline = try await self.snapshot(slot)
             try await self.saveRecords(records, slot: slot, baseline: baseline)
-            self.hardwareEQ = records.reply
-            self.status = "Saved \(slot.name) to both earbuds and verified the primary readback."
+            self.storedSlots[slot] = records.reply
+            self.status = "Saved and activated \(slot.name)."
         }
     }
 
-    private func run(_ message: String, operation: @escaping () async throws -> Void) {
+    private func run(_ message: String, operation: @escaping @MainActor () async throws -> Void) {
         guard ready, !busy else { return }
         busy = true
+        failure = nil
         status = message
         Task { @MainActor in
             defer { busy = false }
@@ -288,6 +317,7 @@ final class Bluetooth: NSObject, ObservableObject, CBCentralManagerDelegate, CBP
                 }
             } catch {
                 status = error.localizedDescription
+                failure = status
             }
         }
     }

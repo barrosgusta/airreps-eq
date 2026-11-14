@@ -4,11 +4,13 @@ set -euo pipefail
 cd "$(dirname "$0")"
 build_dir="${1:-.build}"
 app="$build_dir/AirReps EQ.app"
+minimum_os="$(/usr/libexec/PlistBuddy -c 'Print :LSMinimumSystemVersion' Info.plist)"
+sdk="$(xcrun --sdk macosx --show-sdk-path)"
 
-swift build --configuration release --scratch-path "$build_dir/swift"
-binary="$(swift build --configuration release --scratch-path "$build_dir/swift" --show-bin-path)/AirRepsEQ"
 mkdir -p "$app/Contents/MacOS"
-cp "$binary" "$app/Contents/MacOS/AirRepsEQ"
+# Pass the SDK explicitly so the Mach-O records the linked SDK as well as the minimum OS.
+xcrun --sdk macosx swiftc -O -swift-version 6 -target "arm64-apple-macos$minimum_os" \
+    -sdk "$sdk" Sources/AirRepsEQ/*.swift -o "$app/Contents/MacOS/AirRepsEQ"
 cp Info.plist "$app/Contents/Info.plist"
 codesign --force --sign - "$app"
 printf '%s\n' "$app"

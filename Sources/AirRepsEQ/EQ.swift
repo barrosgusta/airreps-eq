@@ -64,7 +64,7 @@ enum RACE {
     static let reload: UInt16 = 0x09FD
     static let build: UInt16 = 0x1E08
 
-    struct EQReply: Encodable {
+    struct EQReply: Encodable, Equatable {
         let enabled: Bool
         let profile: EQProfile
     }
@@ -179,6 +179,22 @@ enum DSP {
             }
         }
         return data
+    }
+
+    static func response(for bands: [EQBand], rate: Double = 48_000) -> (Double) -> Double {
+        let filters = bands.filter(\.isValid).map { Biquad($0, rate: rate) }
+        return { frequency in
+            let angle = 2 * Double.pi * frequency / rate
+            let c1 = cos(angle), s1 = sin(angle)
+            let c2 = cos(2 * angle), s2 = sin(2 * angle)
+            return filters.reduce(0) { gain, filter in
+                let numerator = hypot(1 + 2 * filter.b1 * c1 + filter.b2 * c2,
+                                      2 * filter.b1 * s1 + filter.b2 * s2)
+                let denominator = hypot(1 + 2 * filter.a1 * c1 + filter.a2 * c2,
+                                        2 * filter.a1 * s1 + filter.a2 * s2)
+                return gain + 20 * log10(filter.b0 * numerator / denominator)
+            }
+        }
     }
 
     private struct Biquad {
