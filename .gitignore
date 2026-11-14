@@ -1,0 +1,14 @@
+.DS_Store
+.build/
+.swiftpm/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+*.app/
+*.zip
+
+# Local hardware captures, presets, and working notes
+work/
+*.btsnoop
+btsnoop*
+*.ffp
