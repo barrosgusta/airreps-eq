@@ -6,6 +6,17 @@ AirReps EQ is a native macOS equalizer editor for the
 It runs on Apple silicon with macOS 14 or later. On macOS 27 the app
 uses the current SwiftUI sidebar and toolbar styling and Liquid Glass controls.
 
+## Download
+
+[Download AirReps EQ for macOS (ZIP)](https://github.com/barrosgusta/airreps-eq/releases/latest/download/AirReps-EQ-macOS-arm64.zip)
+· [Release notes](https://github.com/barrosgusta/airreps-eq/releases/latest)
+
+Requires an Apple silicon Mac with macOS 14 or later. Unzip the download
+and move **AirReps EQ.app** to Applications.
+
+The GitHub build uses ad hoc signing and has no Apple notarization. If macOS
+blocks the first launch, see [Apple’s instructions for opening an app](https://support.apple.com/en-us/102445#openanyway).
+
 ## Screenshots
 
 <picture>
