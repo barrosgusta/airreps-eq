@@ -1,0 +1,40 @@
+{
+  "fill" : {
+    "linear-gradient" : [
+      "srgb:0.06000,0.21100,0.26700,1.00000",
+      "srgb:0.02400,0.07500,0.14900,1.00000"
+    ]
+  },
+  "groups" : [
+    {
+      "layers" : [
+        {
+          "image-name" : "03-Control-point.svg",
+          "name" : "Control point"
+        }
+      ]
+    },
+    {
+      "layers" : [
+        {
+          "image-name" : "02-Curve.svg",
+          "name" : "EQ curve"
+        }
+      ]
+    },
+    {
+      "layers" : [
+        {
+          "image-name" : "01-Response.svg",
+          "name" : "Response area"
+        }
+      ],
+      "specular" : false
+    }
+  ],
+  "supported-platforms" : {
+    "squares" : [
+      "macOS"
+    ]
+  }
+}

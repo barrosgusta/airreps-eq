@@ -8,7 +8,9 @@ serial numbers, and personal information.
 
 ## Build and verify
 
-Use an Apple silicon Mac with Xcode 27 and Swift 6.4 or later.
+Use an Apple silicon Mac with Xcode 27.2 or later. Open
+[AirRepsEQ.xcodeproj](AirRepsEQ.xcodeproj) and run the **AirRepsEQ** scheme,
+or build the same app from Terminal.
 
 ```sh
 ./build.sh

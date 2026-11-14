@@ -40,10 +40,13 @@ reports a missing slot, save to that slot once in Flycc.
 
 ## Build
 
-Run `./build.sh` with Xcode 27 and Swift 6.4 or later. It builds and ad hoc
-signs `.build/AirReps EQ.app`. Pass a build directory as an optional argument.
-AirReps EQ 0.3.0 was built with Xcode 27.2, Swift 6.4.2 in Swift 6 language
-mode, and the macOS 27.2 SDK.
+With Xcode 27.2 or later, open [AirRepsEQ.xcodeproj](AirRepsEQ.xcodeproj),
+select the **AirRepsEQ** scheme and **My Mac**, then press **⌘R**.
+The project uses Swift 6 and ad hoc signing for local builds.
+
+To build from Terminal, run `./build.sh`. It builds the same Xcode target
+as a Release app at `.build/AirReps EQ.app`. Pass a build directory as an
+optional argument.
 
 To read a slot as JSON from the terminal, pass its number after the device
 name. The default is Custom 101.
