@@ -1,7 +1,8 @@
 # AirReps EQ
 
-AirReps EQ is a native macOS equalizer editor for the Airoha-based CC Ultra
-earbuds. It uses Bluetooth LE to read and write the earbuds' custom EQ slots.
+AirReps EQ is a native macOS equalizer editor for the
+[Jenny Pro 2 V5.2 TB](https://jenny.airreps.info/product/v5-2tb/) earbuds
+(Airoha 1562AE). It uses Bluetooth LE to read and write their custom EQ slots.
 It runs on Apple silicon with macOS 14 or later. On macOS 27 the app
 uses the current SwiftUI sidebar and toolbar styling and Liquid Glass controls.
 
@@ -35,8 +36,7 @@ uses the current SwiftUI sidebar and toolbar styling and Liquid Glass controls.
    provides the read, Realtime, and Save commands.
 
 Save requires a slot already initialized in the earbuds' EQ table. If the app
-reports a missing slot, save to that slot once in Flycc. Compatibility has been
-tested on the CC Ultra pair used for this project.
+reports a missing slot, save to that slot once in Flycc.
 
 ## Build
 
@@ -54,7 +54,11 @@ name. The default is Custom 101.
 
 ## Hardware validation
 
-The CC Ultra accepted EQ commands over the Airoha BLE GATT service
+Tests used a Jenny Pro 2 V5.2 TB pair (shown as `cc ultra` in AirReps EQ)
+with the latest firmware available to that pair at the time of testing in
+November 2026. macOS reported firmware version `76.1.11`.
+
+The earbuds accepted EQ commands over the Airoha BLE GATT service
 `5052494D-2DAB-0341-6972-6F6861424C45`. Bluetooth Classic RFCOMM probes on the
 Mac returned no RACE reply on the two tested channels.
 
