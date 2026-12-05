@@ -2,7 +2,7 @@
 
 AirReps EQ is a native macOS editor for custom earbud EQ. It uses Airoha’s
 Bluetooth LE protocol to read, preview, and save EQ. See
-[Compatibility](#compatibility) for the tested model and firmware.
+[Compatibility](#compatibility) for test results by model and firmware.
 It runs on Apple silicon with macOS 14 or later. On macOS 27 the app
 uses the current SwiftUI sidebar and toolbar styling and Liquid Glass controls.
 
@@ -24,13 +24,17 @@ firmware `76.1.11` as reported by macOS. Compatibility can vary by model and
 firmware, even when two models share the same chipset. See
 [Hardware validation](#hardware-validation) for what the tests covered.
 
-| Jenny model | Chipset | Read | Realtime | Save |
-| --- | --- | --- | --- | --- |
-| Pro 2 V5.2 TB (`76.1.11`) | Airoha 1562AE | Verified | Verified | Verified |
-| Pro 2 V5.3 TB | Airoha 1571AM | Untested | Untested | Untested |
-| Gen 4 V2 TB | Airoha 1563E | Untested | Untested | Untested |
-| Pro 3 V6 TB | Airoha 1563E | Untested | Untested | Untested |
-| Max V3 TB | Airoha 1562AE | Untested | Untested | Untested · skip for now |
+| Model | Chipset | Read | Realtime | Save | Notes |
+| --- | --- | --- | --- | --- | --- |
+| Jenny Pro 2 V5.2 TB (`76.1.11`) | Airoha 1562AE | Verified | Verified | Verified | [Hardware validation](#hardware-validation) |
+| Pro 2 V5.3 TB | Airoha 1571AM | Untested | Untested | Untested | |
+| Pro 2 V5.3 HR | Not reported | Unconfirmed | Unconfirmed | Persisted after reconnecting | [Community-reported][compatibility-report] |
+| Gen 4 V2 TB | Airoha 1563E | Untested | Untested | Untested | |
+| Pro 3 V6 TB | Airoha 1563E | Unconfirmed | Unconfirmed | Unconfirmed | [Community-reported][compatibility-report] · Connection problem |
+| Pro 3 V7 TB (`V310.1.865.10`) | [Airoha 1571AM](https://jenny.airreps.info/product/pro-3-v7-tb/) | Unconfirmed | Unconfirmed | Persisted after reconnecting | [Community-reported][compatibility-report] |
+| Max V3 TB | Airoha 1562AE | Untested | Untested | Untested · skip for now | |
+
+[compatibility-report]: https://www.reddit.com/r/AirReps/comments/1y801tl/comment/19tg7o254hpvo/
 
 The current Save command requires a second-earbud relay, so skip that test
 on the Max V3 TB. The [Jenny Pro 2 V4.2](https://jenny.airreps.info/product/pro-2-v4-2/)
