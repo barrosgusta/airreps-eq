@@ -86,6 +86,16 @@ enum RACE {
 
     static func opcode(_ frame: Data) -> UInt16 { frame.uint16(4) }
 
+    static func partnerRelayAddress(in frame: Data) -> UInt16? {
+        guard frame.count >= 10, frame.count.isMultiple(of: 2),
+              frame.count == Int(frame.uint16(2)) + 4,
+              opcode(frame) == relayList else { return nil }
+        // A relay destination is a type byte followed by a dynamic ID. Type 5 is the AWS peer.
+        let peers = stride(from: 6, to: frame.count, by: 2)
+            .map { frame.uint16($0) }.filter { $0 & 0xFF == 0x05 }
+        return peers.count == 1 ? peers.first : nil
+    }
+
     static func decodeEQ(_ settings: Data, bandCount: Int) -> EQReply? {
         guard settings.count == 185, settings[0] <= 1, (1...10).contains(bandCount) else { return nil }
         let bands = (0..<bandCount).map { index in

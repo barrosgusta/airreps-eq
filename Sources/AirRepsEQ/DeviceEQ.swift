@@ -83,9 +83,7 @@ extension Bluetooth {
 
     private func partnerRelay() async throws -> UInt16 {
         let frame = try await exchange(RACE.command(RACE.relayList))
-        guard frame.count >= 10, frame.count.isMultiple(of: 2),
-              let address = stride(from: 6, to: frame.count, by: 2)
-                .map({ frame.uint16($0) }).first(where: { $0 & 0xFF == 0x05 && $0 >> 8 == 0x12 }) else {
+        guard let address = RACE.partnerRelayAddress(in: frame) else {
             throw EQError.device("The second earbud relay is unavailable. Wake both earbuds and reconnect.")
         }
         return address
